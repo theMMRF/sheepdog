@@ -26,7 +26,4 @@ jobs:
       - run: pip install poetry==2.3.3
       - run: poetry install --no-interaction
       - run: bash tests/ci_setup.sh
-      - run: |
-          poetry run pytest -q tests/integration/datadict
-          poetry run pytest -q tests/integration/datadictwithobjid
-          poetry run pytest -q tests/unit
+      - run: bash tests/ci_commands_script.sh
