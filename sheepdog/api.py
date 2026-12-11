@@ -81,11 +81,27 @@ def db_init(app):
         migrate_database(app)
 
     app.logger.info("Initializing index client")
-    app.index_client = IndexClient(
+    app.index_client = ServiceIndexClient(
         app.config["INDEX_CLIENT"]["host"],
         version=app.config["INDEX_CLIENT"]["version"],
         auth=app.config["INDEX_CLIENT"]["auth"],
     )
+
+
+class ServiceIndexClient(IndexClient):
+    """
+    IndexClient that sends Sheepdog's IndexD credentials on reads too. When
+    IndexD hides records from callers without read access (its
+    ENFORCE_READ_AUTHZ setting), Sheepdog still sees every record it links to.
+    """
+
+    def _get(self, *path, **kwargs):
+        kwargs.setdefault("auth", self.auth)
+        return super()._get(*path, **kwargs)
+
+    def _post(self, *path, **kwargs):
+        kwargs.setdefault("auth", self.auth)
+        return super()._post(*path, **kwargs)
 
 
 def migrate_database(app):
